@@ -1,6 +1,21 @@
 #!/bin/bash
 set -u
 
+# Java 17 + Maven (catalog-service)
+sudo dnf install -y java-17-amazon-corretto-devel maven
+
+# Node.js (frontend, api-gateway, cart-service)
+sudo dnf install -y nodejs npm
+
+# Python (order-service, shipping-service)
+sudo dnf install -y python3 python3-pip
+
+# Ruby (payment-service)
+sudo dnf install -y ruby ruby-devel rubygem-bundler gcc make
+
+# .NET (inventory-service)
+sudo dnf install -y dotnet-sdk-8.0
+
 # ---------- System update + basics ----------
 sudo dnf update -y
 sudo dnf install -y unzip wget
