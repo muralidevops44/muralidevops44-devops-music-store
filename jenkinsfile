@@ -1,0 +1,43 @@
+#Jenkinsfile is included for creating jenkins to create and push DOcker image to Docker Hub
+
+
+pipeline {
+    agent any
+    stages {
+        stage('Checks Out') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Vinaikumarp/music-store.git'
+            }
+        }
+        stage("Build All Service Docker Images") {
+            steps {
+                sh 'docker build -t vinaikumarp/api-gateway:v2.0.0 services/api-gateway'
+                sh 'docker build -t vinaikumarp/cart-service:v2.0.0 services/cart-service'
+                sh 'docker build -t vinaikumarp/catalog-service:v2.0.0 services/catalog-service'
+                sh 'docker build -t vinaikumarp/frontend:v2.0.0 services/frontend'
+                sh 'docker build -t vinaikumarp/inventory-service:v2.0.0 services/inventory-service'
+                sh 'docker build -t vinaikumarp/load-generator:v2.0.0 services/load-generator'
+                sh 'docker build -t vinaikumarp/order-service:v2.0.0 services/order-service'
+                sh 'docker build -t vinaikumarp/payment-service:v2.0.0 services/payment-service'
+                sh 'docker build -t vinaikumarp/shipping-service:v2.0.0 services/shipping-service'
+            }
+        }
+        stage("Push image to Docker Hub") {
+            steps {
+                script {
+                    withDockerRegistry(credentialsId: 'docker') {
+                        sh 'docker push vinaikumarp/api-gateway:v2.0.0'
+                        sh 'docker push vinaikumarp/cart-service:v2.0.0'
+                        sh 'docker push vinaikumarp/catalog-service:v2.0.0'
+                        sh 'docker push vinaikumarp/frontend:v2.0.0'
+                        sh 'docker push vinaikumarp/inventory-service:v2.0.0'
+                        sh 'docker push vinaikumarp/load-generator:v2.0.0'
+                        sh 'docker push vinaikumarp/order-service:v2.0.0'
+                        sh 'docker push vinaikumarp/payment-service:v2.0.0'
+                        sh 'docker push vinaikumarp/shipping-service:v2.0.0'
+                    }
+                }
+            }
+        }
+    }
+}
