@@ -118,6 +118,33 @@ pipeline {
                 '''
             }
         }
+        stage ('Tag-Push-Regestry') {
+                steps{
+                    withDockerRegistry(credentialsId: 'Regestry') {
+                    sh '''
+                    docker tag   apigatewayimage:v1    chakalimurali/musicrepo:api
+                    docker tag   loadimage:v1          chakalimurali/musicrepo:load
+                    docker tag   cartimage:v1          chakalimurali/musicrepo:cart
+                    docker tag   catalogimage:v1       chakalimurali/musicrepo:catalog
+                    docker tag   inventoryimage:v1     chakalimurali/musicrepo:inventory
+                    docker tag   paymentimage:v1       chakalimurali/musicrepo:payment
+                    docker tag   orderimage:v1         chakalimurali/musicrepo:order
+                    docker tag   shippingimage:v1      chakalimurali/musicrepo:shipping
+                    docker tag   frontendimage:v1      chakalimurali/musicrepo:frontend
+                    docker push chakalimurali/musicrepo:api
+                    docker push chakalimurali/musicrepo:cart
+                    docker push chakalimurali/musicrepo:catalog
+                    docker push chakalimurali/musicrepo:payment
+                    docker push chakalimurali/musicrepo:order
+                    docker push chakalimurali/musicrepo:frontend
+                    docker push chakalimurali/musicrepo:load
+                    docker push chakalimurali/musicrepo:inventory
+                    docker push chakalimurali/musicrepo:shipping
+                    '''
+                }
+                }
+        }
+        
 
     }
 }
