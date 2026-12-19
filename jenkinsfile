@@ -78,7 +78,6 @@ pipeline {
         stage('Upload to S3') {
             steps {
                 sh '''
-                ls -lh java-store dotnet-store node-store python-store ruby-store
                 aws s3 cp java-store/   s3://devops-pushpa-app-bucket/build-${BUILD_NUMBER}/       --recursive --region us-east-1
                 aws s3 cp dotnet-store/ s3://pushpa-global-bucket33/build-${BUILD_NUMBER}/         --recursive --region us-east-1
                 aws s3 cp node-store/   s3://pushpa-global-bucket77/build-${BUILD_NUMBER}/         --recursive --region us-east-1
