@@ -1,54 +1,38 @@
 #!/bin/bash
-set -u
+# Setup script for the Music Store DevOps project (Amazon Linux 2023)
+# Run as ec2-user:  ./setup.sh
+set -e
 
-# ---------- 1. System update + basics ----------
+# 1. Update the server and install basic tools
 sudo dnf update -y
-sudo dnf install -y unzip wget git tar gcc make
-git --version
-# git config --global user.name "Your Name"
-# git config --global user.email "you@example.com"
+sudo dnf install -y git wget unzip tar
 
-# ---------- 2. Java 21 (JDK, needed by catalog-service and Jenkins) ----------
+# 2. Java 21 (needed to build catalog-service and to run Jenkins)
 sudo dnf install -y java-21-amazon-corretto-devel
-sudo alternatives --set java  "$(ls -d /usr/lib/jvm/java-21-amazon-corretto*/bin/java  | head -1)"
-sudo alternatives --set javac "$(ls -d /usr/lib/jvm/java-21-amazon-corretto*/bin/javac | head -1)"
-sudo dnf remove -y java-17-amazon-corretto java-17-amazon-corretto-headless java-17-amazon-corretto-devel 2>/dev/null
-java -version
-javac -version
-ls /usr/lib/jvm/
 
-# ---------- 3. Maven (manual install, so it never pulls Java 17) ----------
-MAVEN_VERSION=3.9.9
-if [ ! -d /opt/maven ]; then
-  cd /tmp
-  wget -q https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz
-  sudo tar -xzf apache-maven-${MAVEN_VERSION}-bin.tar.gz -C /opt
-  sudo ln -sfn /opt/apache-maven-${MAVEN_VERSION} /opt/maven
-  sudo ln -sf /opt/maven/bin/mvn /usr/local/bin/mvn
-fi
-mvn -version
+# 3. Maven (builds the Java service)
+cd /tmp
+wget https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz
+sudo tar -xzf apache-maven-3.9.9-bin.tar.gz -C /opt
+sudo ln -sf /opt/apache-maven-3.9.9/bin/mvn /usr/local/bin/mvn
 
-# ---------- 4. Language tools for the builds ----------
-# Node.js (frontend, api-gateway, cart-service)
+# 4. Node.js, Python, Ruby and .NET (build the other services)
 sudo dnf install -y nodejs npm
-# Python (order-service, shipping-service)
 sudo dnf install -y python3 python3-pip
-# Ruby (payment-service)
-sudo dnf install -y ruby ruby-devel rubygem-bundler
-# .NET (inventory-service)
+sudo dnf install -y ruby ruby-devel rubygem-bundler gcc make
 sudo dnf install -y dotnet-sdk-8.0
 
-# ---------- 5. Docker ----------
+# 5. Docker (builds and pushes images)
 sudo dnf install -y docker
 sudo systemctl enable --now docker
-id ec2-user &>/dev/null && sudo usermod -aG docker ec2-user
+sudo usermod -aG docker ec2-user
 
-# ---------- 6. AWS CLI v2 ----------
+# 6. AWS CLI (uploads files to S3)
 curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
 unzip -q -o /tmp/awscliv2.zip -d /tmp
 sudo /tmp/aws/install --update
 
-# ---------- 7. Trivy ----------
+# 7. Trivy (scans images for vulnerabilities)
 cat <<'EOF' | sudo tee /etc/yum.repos.d/trivy.repo
 [trivy]
 name=Trivy repository
@@ -59,73 +43,32 @@ gpgkey=https://aquasecurity.github.io/trivy-repo/rpm/public.key
 EOF
 sudo dnf install -y trivy
 
-# ---------- 8. Jenkins ----------
+# 8. Jenkins (runs the pipeline)
 sudo wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/rpm-stable/jenkins.repo
 sudo rpm --import https://pkg.jenkins.io/rpm-stable/jenkins.io-2023.key
 sudo dnf install -y jenkins
 sudo usermod -aG docker jenkins
-sudo systemctl daemon-reload
-sudo systemctl reset-failed jenkins 2>/dev/null
 sudo systemctl enable --now jenkins
 
-# ---------- 9. Kernel settings for SonarQube ----------
+# 9. SonarQube (code quality) - optional
 sudo sysctl -w vm.max_map_count=524288
-sudo sysctl -w fs.file-max=131072
-grep -q '^vm.max_map_count' /etc/sysctl.conf || echo "vm.max_map_count=524288" | sudo tee -a /etc/sysctl.conf
-grep -q '^fs.file-max'      /etc/sysctl.conf || echo "fs.file-max=131072"      | sudo tee -a /etc/sysctl.conf
+sudo docker run -d --name sonarqube --restart unless-stopped -p 9000:9000 sonarqube:community
 
-# ---------- 10. SonarQube (skipped if the container exists) ----------
-if ! sudo docker ps -a --format '{{.Names}}' | grep -qx sonarqube; then
-  sudo docker run -d --name sonarqube \
-    --restart unless-stopped \
-    -p 9000:9000 \
-    -v sonarqube_data:/opt/sonarqube/data \
-    -v sonarqube_extensions:/opt/sonarqube/extensions \
-    -v sonarqube_logs:/opt/sonarqube/logs \
-    sonarqube:community
-fi
-
-# ---------- 11. Nexus (skipped if the container exists) ----------
-if ! sudo docker ps -a --format '{{.Names}}' | grep -qx nexus; then
-  sudo docker run -d --name nexus \
-    --restart unless-stopped \
-    -p 8081:8081 \
-    -v nexus_data:/nexus-data \
-    sonatype/nexus3:latest
-fi
-
-# ---------- 12. Restart Jenkins so it sees every tool and the docker group ----------
+# 10. Restart Jenkins so it can use everything above
 sudo systemctl restart jenkins
 
-# ---------- 13. Verify ----------
-echo "================ VERIFY ================"
-git --version
+# 11. Check that everything is installed
+echo "------ CHECK ------"
 java -version
-javac -version
 mvn -version
-node -v; npm -v
-python3 --version; pip3 --version
-ruby -v; bundle -v
+node -v
+python3 --version
+ruby -v
 dotnet --version
-sudo docker --version
+docker --version
 aws --version
 trivy --version
-sudo systemctl status jenkins --no-pager
-sudo docker ps
 
-# ---------- 14. Passwords ----------
-echo "Waiting for Jenkins to start..."
-for i in $(seq 1 30); do
-  [ -f /var/lib/jenkins/secrets/initialAdminPassword ] && break
-  sleep 5
-done
-echo "Jenkins admin password:"
+# 12. Show the Jenkins first-time password
+echo "Jenkins password:"
 sudo cat /var/lib/jenkins/secrets/initialAdminPassword
-
-echo "Waiting for Nexus to start (2-3 min)..."
-for i in $(seq 1 40); do
-  sudo docker exec nexus test -f /nexus-data/admin.password 2>/dev/null && break
-  sleep 5
-done
-echo "Nexus admin password:"
-sudo docker exec nexus cat /nexus-data/admin.password; echo
