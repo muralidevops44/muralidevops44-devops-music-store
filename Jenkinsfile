@@ -35,4 +35,16 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
+
+  stage('inventory-service (.NET)') {
+    def dotnetScanner = tool 'SonarScanner for .NET'
+    dir('services/inventory-service') {
+      withSonarQubeEnv() {
+        sh "dotnet ${dotnetScanner}/SonarScanner.MSBuild.dll begin /k:\"inventory-service-.NET\""
+        sh "dotnet build"
+        sh "dotnet ${dotnetScanner}/SonarScanner.MSBuild.dll end"
+      }
+    }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
 }
