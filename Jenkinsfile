@@ -11,6 +11,11 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway"
     }
   }
+  stage("Quality Gates"){
+            steps{
+                waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+            }
+        }
 
   stage('cart-service') {
     withSonarQubeEnv() {
