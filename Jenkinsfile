@@ -4,13 +4,14 @@ node {
   }
 
   def scannerHome = tool 'SonarScanner'
+  def mvn = tool 'mymaven'
 
   stage('api-gateway') {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway"
     }
   }
-  
+
   stage('cart-service') {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=cart-service-nodejs"
@@ -20,6 +21,12 @@ node {
   stage('frontend') {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend-nodejs"
+    }
+  }
+
+  stage('catalog-service (Java)') {
+    withSonarQubeEnv() {
+      sh "${mvn}/bin/mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=catalog-service-java -Dsonar.projectName='catalog-service-java'"
     }
   }
 }
