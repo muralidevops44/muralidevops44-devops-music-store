@@ -16,4 +16,12 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
+  stage('catalog-service (Java)') {
+    dir('services/catalog-service') {
+      withSonarQubeEnv() {
+        sh "${mvn}/bin/mvn clean verify -DskipTests org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=Catalog-Service--java- -Dsonar.projectName=catalog-service-java"
+      }
+    }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
 }
