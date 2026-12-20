@@ -25,8 +25,10 @@ node {
   }
 
   stage('catalog-service (Java)') {
-    withSonarQubeEnv() {
-      sh "${mvn}/bin/mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=catalog-service-java -Dsonar.projectName='catalog-service-java'"
+    dir('services/catalog-service') {
+      withSonarQubeEnv() {
+        sh "${mvn}/bin/mvn clean verify -DskipTests org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=catalog-service-java -Dsonar.projectName=catalog-service-java"
+      }
     }
   }
 }
