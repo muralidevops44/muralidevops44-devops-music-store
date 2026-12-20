@@ -63,7 +63,7 @@ node {
 
     stage('ruby-service (Ruby)') {
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-ruby-service -Dsonar.sources=services/<folder-from-find>"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-ruby-service -Dsonar.sources=services/payment-service"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
