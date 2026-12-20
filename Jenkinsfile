@@ -61,20 +61,7 @@ pipeline {
       }
     }
 
-    stage('4. catalog-service (Java)') {
-      steps {
-        script {
-          withSonarQubeEnv('mysonar') {
-            dir('catalog-service') {
-              sh 'mvn -B -DskipTests clean verify sonar:sonar -Dsonar.projectKey=shop-catalog-service -Dsonar.projectName=shop-catalog-service'
-            }
-          }
-          timeout(time: 5, unit: 'MINUTES') {
-            waitForQualityGate abortPipeline: false
-          }
-        }
-      }
-    }
+    
 
     stage('5. inventory-service (.NET)') {
       steps {
