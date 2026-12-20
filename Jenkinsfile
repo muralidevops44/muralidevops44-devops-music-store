@@ -1,9 +1,10 @@
 pipeline {
   agent any
+  tools { maven 'mymaveen' }
 
   options {
     timestamps()
-    timeout(time: 45, unit: 'MINUTES')
+    timeout(time: 60, unit: 'MINUTES')
     disableConcurrentBuilds()
   }
 
@@ -51,6 +52,21 @@ pipeline {
           withSonarQubeEnv('mysonar') {
             dir('cart-service') {
               sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-cart-service -Dsonar.projectName=shop-cart-service -Dsonar.sources=. -Dsonar.exclusions=**/node_modules/**,**/build/**,**/dist/**,**/coverage/**"
+            }
+          }
+          timeout(time: 5, unit: 'MINUTES') {
+            waitForQualityGate abortPipeline: false
+          }
+        }
+      }
+    }
+
+    stage('4. catalog-service (Java)') {
+      steps {
+        script {
+          withSonarQubeEnv('mysonar') {
+            dir('catalog-service') {
+              sh 'mvn -B -DskipTests clean verify sonar:sonar -Dsonar.projectKey=shop-catalog-service -Dsonar.projectName=shop-catalog-service'
             }
           }
           timeout(time: 5, unit: 'MINUTES') {
