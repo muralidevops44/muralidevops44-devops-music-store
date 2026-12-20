@@ -24,6 +24,17 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
+  stage('Shop-Inventory-Service-.NET') {
+    dir('services/inventory-service') {
+      withSonarQubeEnv() {
+        sh 'dotnet tool update dotnet-sonarscanner --tool-path $WORKSPACE/.sonar-tools'
+        sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner begin /k:"Shop-Inventory-Service-.NET-" /d:sonar.host.url=$SONAR_HOST_URL /d:sonar.token=$SONAR_AUTH_TOKEN'
+        sh 'dotnet build'
+        sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner end /d:sonar.token=$SONAR_AUTH_TOKEN'
+      }
+    }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
   stage('Cart-Service-Nodejs(PostGres)') {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=Cart-Service-Nodejs-PostGres- -Dsonar.sources=services/cart-service"
@@ -48,16 +59,6 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
-        stage('Shop-Inventory-Service-.NET') {
-    dir('services/inventory-service') {
-      withSonarQubeEnv() {
-        sh 'dotnet tool update dotnet-sonarscanner --tool-path $WORKSPACE/.sonar-tools'
-        sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner begin /k:"Shop-Inventory-Service-.NET-" /d:sonar.host.url=$SONAR_HOST_URL /d:sonar.token=$SONAR_AUTH_TOKEN'
-        sh 'dotnet build'
-        sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner end /d:sonar.token=$SONAR_AUTH_TOKEN'
-      }
-    }
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
-  }
+  
     
 }
