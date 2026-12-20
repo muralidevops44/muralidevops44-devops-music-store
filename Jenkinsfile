@@ -1,10 +1,9 @@
 pipeline {
   agent any
-  tools { maven 'maven3' }
 
   options {
     timestamps()
-    timeout(time: 60, unit: 'MINUTES')
+    timeout(time: 45, unit: 'MINUTES')
     disableConcurrentBuilds()
   }
 
@@ -13,7 +12,7 @@ pipeline {
       steps { checkout scm }
     }
 
-    stage('1. frontend (Node.js)') {
+    stage('1. frontend') {
       steps {
         script {
           def scannerHome = tool 'mysonar'
@@ -29,7 +28,7 @@ pipeline {
       }
     }
 
-    stage('2. api-gateway (Node.js)') {
+    stage('2. api-gateway') {
       steps {
         script {
           def scannerHome = tool 'mysonar'
@@ -45,7 +44,7 @@ pipeline {
       }
     }
 
-    stage('3. cart-service (Node.js)') {
+    stage('3. cart-service') {
       steps {
         script {
           def scannerHome = tool 'mysonar'
@@ -60,23 +59,7 @@ pipeline {
         }
       }
     }
-
-    stage('4. catalog-service (Java)') {
-      steps {
-        script {
-          withSonarQubeEnv('mysonar') {
-            dir('catalog-service') {
-              sh 'mvn -B -DskipTests clean verify sonar:sonar -Dsonar.projectKey=shop-catalog-service -Dsonar.projectName=shop-catalog-service'
-            }
-          }
-          timeout(time: 5, unit: 'MINUTES') {
-            waitForQualityGate abortPipeline: false
-          }
-        }
-      }
-    }
   }
 
   post { always { cleanWs() } }
 }
-
