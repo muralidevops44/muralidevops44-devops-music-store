@@ -61,11 +61,11 @@ pipeline {
       }
     }
 
-    stage('4. catalog-service (Java)') {
+        stage('4. catalog-service (Java)') {
       steps {
         script {
           withSonarQubeEnv('mysonar') {
-            dir('catalog-service') {
+            dir('catalog-service/some-folder') {
               sh 'mvn -B -DskipTests clean verify sonar:sonar -Dsonar.projectKey=shop-catalog-service -Dsonar.projectName=shop-catalog-service'
             }
           }
