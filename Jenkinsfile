@@ -10,4 +10,10 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
+  stage('Api-Gateway-(Node.js)') {
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway-nodejs -Dsonar.sources=services/api-gateway"
+    }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
 }
