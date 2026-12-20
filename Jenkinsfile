@@ -61,9 +61,9 @@ node {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 
-  stage('ruby-service (Ruby)') {
+    stage('ruby-service (Ruby)') {
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-ruby-service -Dsonar.sources=services/ruby-service"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-ruby-service -Dsonar.sources=services/<folder-from-find>"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
