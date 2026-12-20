@@ -47,10 +47,16 @@ node {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 
-  stage('python-service') {
+    stage('shipping-service (Python)') {
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=python-service -Dsonar.sources=services/python-service"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-shipping-service -Dsonar.sources=services/<real-shipping-folder>"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
-}
+
+  stage('order-service (Python)') {
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-order-service -Dsonar.sources=services/<real-order-folder>"
+    }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
