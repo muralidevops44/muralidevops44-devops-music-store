@@ -21,6 +21,7 @@ pipeline {
                 mkdir java-store
                 cd services/catalog-service
                 mvn clean install
+                cp target/*.jar ../../java-store/
                 '''
             }
         }
@@ -32,6 +33,7 @@ pipeline {
                 mkdir dotnet-store
                 cd services/inventory-service
                 dotnet publish -c Release -o out
+                cp -r out/. ../../dotnet-store/
                 '''
             }
         }
@@ -45,6 +47,8 @@ pipeline {
                   cd services/$s
                   npm install
                   npm run build --if-present
+                  mkdir -p ../../node-store/$s
+                  cp package.json ../../node-store/$s/
                   cd ../..
                 done
                 '''
@@ -58,6 +62,8 @@ pipeline {
                 mkdir python-store
                 for s in order-service shipping-service; do
                   pip3 install -r services/$s/requirements.txt
+                  mkdir -p python-store/$s
+                  cp services/$s/requirements.txt python-store/$s/
                 done
                 '''
             }
@@ -71,6 +77,7 @@ pipeline {
                 cd services/payment-service
                 bundle config set --local path 'vendor/bundle'
                 bundle install
+                cp Gemfile Gemfile.lock ../../ruby-store/
                 '''
             }
         }
@@ -78,11 +85,11 @@ pipeline {
         stage('Upload to S3') {
             steps {
                 sh '''
-                aws s3 cp java-store/   s3://devops-pushpa-app-bucket/build-${BUILD_NUMBER}/       --recursive --region us-east-1
-                aws s3 cp dotnet-store/ s3://pushpa-global-bucket33/build-${BUILD_NUMBER}/         --recursive --region us-east-1
-                aws s3 cp node-store/   s3://pushpa-global-bucket77/build-${BUILD_NUMBER}/         --recursive --region us-east-1
-                aws s3 cp python-store/ s3://pushpa-global-bucket33/build-${BUILD_NUMBER}/python/  --recursive --region us-east-1
-                aws s3 cp ruby-store/   s3://pushpa-global-bucket77/build-${BUILD_NUMBER}/ruby/    --recursive --region us-east-1
+                aws s3 cp java-store/   s3://chakalimuralitej3/build-${BUILD_NUMBER}/         --recursive --region us-east-1
+                aws s3 cp dotnet-store/ s3://chakalimuralitej32/build-${BUILD_NUMBER}/        --recursive --region us-east-1
+                aws s3 cp node-store/   s3://muralitej3/build-${BUILD_NUMBER}/                --recursive --region us-east-1
+                aws s3 cp python-store/ s3://chakalimuralitej32/build-${BUILD_NUMBER}/python/ --recursive --region us-east-1
+                aws s3 cp ruby-store/   s3://muralitej3/build-${BUILD_NUMBER}/ruby/           --recursive --region us-east-1
                 '''
             }
         }
@@ -90,15 +97,15 @@ pipeline {
         stage('Buid-Images') {
             steps {
                 sh '''
-                docker build -t  frontendimage:v1 services/frontend
-                docker build -t  shippingimage:v1 services/shipping-service
-                docker build -t  paymentimage:v1 services/payment-service
-                docker build -t  orderimage:v1 services/order-service
-                docker build -t  inventoryimage:v1 services/inventory-service
-                docker build -t  cartimage:v1 services/cart-service
-                docker build -t  catalogimage:v1 services/catalog-service
-                docker build -t  loadimage:v1 services/load-generator
-                docker build -t  apigatewayimage:v1 services/api-gateway
+                docker build -t frontendimage:v1   services/frontend
+                docker build -t shippingimage:v1   services/shipping-service
+                docker build -t paymentimage:v1    services/payment-service
+                docker build -t orderimage:v1      services/order-service
+                docker build -t inventoryimage:v1  services/inventory-service
+                docker build -t cartimage:v1       services/cart-service
+                docker build -t catalogimage:v1    services/catalog-service
+                docker build -t loadimage:v1       services/load-generator
+                docker build -t apigatewayimage:v1 services/api-gateway
                 '''
             }
         }
@@ -106,31 +113,32 @@ pipeline {
         stage('trivy') {
             steps {
                 sh '''
-                trivy   image   frontendimage:v1    >> .frontendtxt
-                trivy   image   shippingimage:v1    >>.shippingtxt
-                trivy   image   paymentimage:v1     >>.paymenttxt
-                trivy   image   orderimage:v1       >>.ordertxt
-                trivy   image   inventoryimage:v1   >>.inventorytxt
-                trivy   image   cartimage:v1        >>.carttxt
-                trivy   image   catalogimage:v1     >>.catalogtxt
-                trivy   image   loadimage:v1        >>.loadtxt
-                trivy   image   apigatewayimage:v1  >>.apitxt
+                trivy image frontendimage:v1   >> .frontendtxt
+                trivy image shippingimage:v1   >> .shippingtxt
+                trivy image paymentimage:v1    >> .paymenttxt
+                trivy image orderimage:v1      >> .ordertxt
+                trivy image inventoryimage:v1  >> .inventorytxt
+                trivy image cartimage:v1       >> .carttxt
+                trivy image catalogimage:v1    >> .catalogtxt
+                trivy image loadimage:v1       >> .loadtxt
+                trivy image apigatewayimage:v1 >> .apitxt
                 '''
             }
         }
-        stage ('Tag-Push-Regestry') {
-                steps{
-                    withDockerRegistry(credentialsId: 'Regestry') {
+
+        stage('Tag-Push-Regestry') {
+            steps {
+                withDockerRegistry(credentialsId: 'Regestry', url: 'https://index.docker.io/v1/') {
                     sh '''
-                    docker tag   apigatewayimage:v1    chakalimurali/musicrepo:api
-                    docker tag   loadimage:v1          chakalimurali/musicrepo:load
-                    docker tag   cartimage:v1          chakalimurali/musicrepo:cart
-                    docker tag   catalogimage:v1       chakalimurali/musicrepo:catalog
-                    docker tag   inventoryimage:v1     chakalimurali/musicrepo:inventory
-                    docker tag   paymentimage:v1       chakalimurali/musicrepo:payment
-                    docker tag   orderimage:v1         chakalimurali/musicrepo:order
-                    docker tag   shippingimage:v1      chakalimurali/musicrepo:shipping
-                    docker tag   frontendimage:v1      chakalimurali/musicrepo:frontend
+                    docker tag apigatewayimage:v1 chakalimurali/musicrepo:api
+                    docker tag loadimage:v1       chakalimurali/musicrepo:load
+                    docker tag cartimage:v1       chakalimurali/musicrepo:cart
+                    docker tag catalogimage:v1    chakalimurali/musicrepo:catalog
+                    docker tag inventoryimage:v1  chakalimurali/musicrepo:inventory
+                    docker tag paymentimage:v1    chakalimurali/musicrepo:payment
+                    docker tag orderimage:v1      chakalimurali/musicrepo:order
+                    docker tag shippingimage:v1   chakalimurali/musicrepo:shipping
+                    docker tag frontendimage:v1   chakalimurali/musicrepo:frontend
                     docker push chakalimurali/musicrepo:api
                     docker push chakalimurali/musicrepo:cart
                     docker push chakalimurali/musicrepo:catalog
@@ -142,9 +150,7 @@ pipeline {
                     docker push chakalimurali/musicrepo:shipping
                     '''
                 }
-                }
+            }
         }
-        
-
     }
 }
