@@ -24,14 +24,10 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
-  stage('SonarQube Analysis') {
-      stage('SonarQube Analysis') {
-    def scannerHome = tool 'SonarScanner for .NET'
+  stage('Cart-Service-Nodejs(PostGres)') {
     withSonarQubeEnv() {
-      sh "dotnet ${scannerHome}/SonarScanner.MSBuild.dll begin /k:\"Shop-Inventory-Service-.NET-\""
-      sh "dotnet build"
-      sh "dotnet ${scannerHome}/SonarScanner.MSBuild.dll end"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=Cart-Service-Nodejs-PostGres- -Dsonar.sources=services/cart-service"
     }
-  }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 }
