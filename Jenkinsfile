@@ -30,4 +30,10 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
+  stage('order-service(Python)') {
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=order-service-Python- -Dsonar.sources=services/order-service"
+    }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
 }
