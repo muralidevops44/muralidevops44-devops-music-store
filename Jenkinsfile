@@ -8,21 +8,21 @@ node {
 
   stage('api-gateway') {
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway -Dsonar.sources=services/api-gateway"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 
   stage('cart-service') {
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=cart-service-nodejs"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=cart-service-nodejs -Dsonar.sources=services/cart-service"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 
   stage('frontend') {
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend-nodejs"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend-nodejs -Dsonar.sources=services/frontend"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
@@ -36,7 +36,7 @@ node {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 
-    stage('inventory-service (.NET)') {
+  stage('inventory-service (.NET)') {
     dir('services/inventory-service') {
       withSonarQubeEnv() {
         sh 'export PATH="$PATH:/var/lib/jenkins/.dotnet/tools" && dotnet sonarscanner begin /k:"shop-inventory-service" /d:sonar.host.url=$SONAR_HOST_URL /d:sonar.token=$SONAR_AUTH_TOKEN'
@@ -47,31 +47,24 @@ node {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 
-    stage('shipping-service (Python)') {
+  stage('shipping-service (Python)') {
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-shipping-service -Dsonar.sources=services/<real-shipping-folder>"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-shipping-service -Dsonar.sources=services/shipping-service"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 
   stage('order-service (Python)') {
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-order-service -Dsonar.sources=services/<real-order-folder>"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-order-service -Dsonar.sources=services/order-service"
+    }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
+
+  stage('ruby-service (Ruby)') {
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shop-ruby-service -Dsonar.sources=services/ruby-service"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
