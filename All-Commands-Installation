@@ -56,9 +56,21 @@ sudo dnf install -y jenkins
 sudo usermod -aG docker jenkins
 sudo systemctl enable --now jenkins
 
-# 10. SonarQube (code quality) - optional
+# 10. SonarQube (code quality) with persistent data and webhook to Jenkins allowed
 sudo sysctl -w vm.max_map_count=524288
-sudo docker run -d --name sonarqube --restart unless-stopped -p 9000:9000 sonarqube:community
+echo "vm.max_map_count=524288" | sudo tee -a /etc/sysctl.conf
+
+PRIVATE_IP=$(hostname -I | awk '{print $1}')
+
+sudo docker rm -f sonarqube 2>/dev/null || true
+sudo docker run -d --name sonarqube --restart unless-stopped -p 9000:9000 \
+  -e SONAR_VALIDATEWEBHOOKS_ALLOWEDADDRESSES=$PRIVATE_IP \
+  -v sonarqube_data:/opt/sonarqube/data \
+  -v sonarqube_logs:/opt/sonarqube/logs \
+  -v sonarqube_extensions:/opt/sonarqube/extensions \
+  sonarqube:community
+# If the webhook still says "Invalid URL", replace the -e line above with:
+#   -e SONAR_VALIDATEWEBHOOKS=false \
 
 # 11. Restart Jenkins so it can use everything above
 sudo systemctl restart jenkins
@@ -72,10 +84,16 @@ python3 --version
 ruby -v
 dotnet --version
 docker --version
-docker compose version
+sudo docker compose version
 aws --version
 trivy --version
 
-# 13. Show the Jenkins first-time password
+# 13. Show the URLs and the Jenkins first-time password
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 60" || true)
+PUBLIC_IP=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4 || true)
+echo "------ URLS ------"
+echo "Jenkins   : http://$PUBLIC_IP:8080"
+echo "SonarQube : http://$PUBLIC_IP:9000  (login admin / admin, wait 1-2 minutes)"
+echo "Webhook URL for SonarQube: http://$PRIVATE_IP:8080/sonarqube-webhook/"
 echo "Jenkins password:"
 sudo cat /var/lib/jenkins/secrets/initialAdminPassword
