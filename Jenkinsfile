@@ -40,10 +40,17 @@ node {
     def dotnetScanner = tool 'SonarScanner for .NET'
     dir('services/inventory-service') {
       withSonarQubeEnv() {
-        sh "dotnet ${dotnetScanner}/SonarScanner.MSBuild.dll begin /k:\"inventory-service-.NET\""
+        sh "dotnet ${dotnetScanner}/SonarScanner.MSBuild.dll begin /k:\"shop-inventory-service\""
         sh "dotnet build"
         sh "dotnet ${dotnetScanner}/SonarScanner.MSBuild.dll end"
       }
+    }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
+  }
+
+  stage('python-service') {
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=python-service -Dsonar.sources=services/python-service"
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
