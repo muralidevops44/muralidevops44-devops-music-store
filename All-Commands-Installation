@@ -27,12 +27,18 @@ sudo dnf install -y docker
 sudo systemctl enable --now docker
 sudo usermod -aG docker ec2-user
 
-# 6. AWS CLI (uploads files to S3)
+# 6. Docker Compose plugin (docker compose up / down)
+sudo mkdir -p /usr/local/lib/docker/cli-plugins
+sudo curl -SL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64 \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+# 7. AWS CLI (uploads files to S3)
 curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
 unzip -q -o /tmp/awscliv2.zip -d /tmp
 sudo /tmp/aws/install --update
 
-# 7. Trivy (scans images for vulnerabilities)
+# 8. Trivy (scans images for vulnerabilities)
 cat <<'EOF' | sudo tee /etc/yum.repos.d/trivy.repo
 [trivy]
 name=Trivy repository
@@ -43,21 +49,21 @@ gpgkey=https://aquasecurity.github.io/trivy-repo/rpm/public.key
 EOF
 sudo dnf install -y trivy
 
-# 8. Jenkins (runs the pipeline)
+# 9. Jenkins (runs the pipeline)
 sudo wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/rpm-stable/jenkins.repo
 sudo rpm --import https://pkg.jenkins.io/rpm-stable/jenkins.io-2023.key
 sudo dnf install -y jenkins
 sudo usermod -aG docker jenkins
 sudo systemctl enable --now jenkins
 
-# 9. SonarQube (code quality) - optional
+# 10. SonarQube (code quality) - optional
 sudo sysctl -w vm.max_map_count=524288
 sudo docker run -d --name sonarqube --restart unless-stopped -p 9000:9000 sonarqube:community
 
-# 10. Restart Jenkins so it can use everything above
+# 11. Restart Jenkins so it can use everything above
 sudo systemctl restart jenkins
 
-# 11. Check that everything is installed
+# 12. Check that everything is installed
 echo "------ CHECK ------"
 java -version
 mvn -version
@@ -66,9 +72,10 @@ python3 --version
 ruby -v
 dotnet --version
 docker --version
+docker compose version
 aws --version
 trivy --version
 
-# 12. Show the Jenkins first-time password
+# 13. Show the Jenkins first-time password
 echo "Jenkins password:"
 sudo cat /var/lib/jenkins/secrets/initialAdminPassword
