@@ -10,7 +10,7 @@ node {
     }
   }
   stage('Frontend-Qualitygate') {
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'-token
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Api-Gateway-(Node.js)') {
     withSonarQubeEnv() {
@@ -18,7 +18,7 @@ node {
     }
   }
   stage('Api-Gateway-Qualitygate') {
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'-token
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('catalog-service (Java)') {
     dir('services/catalog-service') {
@@ -28,7 +28,7 @@ node {
     }
   }
   stage('Catalog-Qualitygate') {
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'-token
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Shop-Inventory-Service-.NET') {
     dir('services/inventory-service') {
@@ -41,7 +41,7 @@ node {
     }
   }
   stage('Shop-Inventory-Qualitygate') {
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'-token
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Cart-Service-Nodejs(PostGres)') {
     withSonarQubeEnv() {
@@ -49,7 +49,7 @@ node {
     }
   }
   stage('Cart-Qualitygate') {
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'-token
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('order-service(Python)') {
     withSonarQubeEnv() {
@@ -57,7 +57,7 @@ node {
     }
   }
   stage('Order-Qualitygate') {
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'-token
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Payment-service(Ruby)') {
     withSonarQubeEnv() {
@@ -65,7 +65,7 @@ node {
     }
   }
   stage('payment-Qualitygate') {
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'-token
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('shipping-service(Python)') {
     withSonarQubeEnv() {
@@ -73,6 +73,6 @@ node {
     }
   }
   stage('Shipping-Qualitygate') {
-    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'-token
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 }
