@@ -9,7 +9,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend-nodejs -Dsonar.sources=services/frontend"
     }
   }
-  stage('Frontend-Qualitygate') {
+  stage('Frontend-QualityGate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Api-Gateway-(Node.js)') {
@@ -17,7 +17,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway-nodejs -Dsonar.sources=services/api-gateway"
     }
   }
-  stage('Api-Gateway-Qualitygate') {
+  stage('Api-Gateway-QualityGate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('catalog-service (Java)') {
@@ -27,7 +27,7 @@ node {
       }
     }
   }
-  stage('Catalog-Qualitygate') {
+  stage('Catalog-QualityGate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Shop-Inventory-Service-.NET') {
@@ -40,7 +40,7 @@ node {
       }
     }
   }
-  stage('Shop-Inventory-Qualitygate') {
+  stage('Shop-Inventory-QualityGate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Cart-Service-Nodejs(PostGres)') {
@@ -48,7 +48,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=Cart-Service-Nodejs-PostGres- -Dsonar.sources=services/cart-service"
     }
   }
-  stage('Cart-Qualitygate') {
+  stage('Cart-QualityGate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('order-service(Python)') {
@@ -56,7 +56,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=order-service-Python- -Dsonar.sources=services/order-service"
     }
   }
-  stage('Order-Qualitygate') {
+  stage('Order-QualityGate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('Payment-service(Ruby)') {
@@ -64,7 +64,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=Payment-service-Ruby- -Dsonar.sources=services/payment-service"
     }
   }
-  stage('payment-Qualitygate') {
+  stage('payment-QualityGate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
   stage('shipping-service(Python)') {
@@ -72,7 +72,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shipping-service -Dsonar.sources=services/shipping-service"
     }
   }
-  stage('Shipping-Qualitygate') {
+  stage('Shipping-QualityGate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar-token'
   }
 }
